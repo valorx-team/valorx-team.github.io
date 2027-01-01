@@ -589,13 +589,11 @@ async function sendRequest(type,fields){
   await db("POST","valorx/requests",{type:type,fields:fields,at:Date.now()});
 }
 async function emailJoin(fields){
-  var payload={"_subject":"🎮 طلب انضمام جديد — VALORX ESPORT","_template":"table","_captcha":"false"};
+  var payload={"access_key":"7b28dc5b-3bf7-4ce8-8b98-d0c04a500cb3","subject":"🎮 طلب انضمام جديد — VALORX ESPORT","from_name":"VALORX ESPORT"};
   Object.keys(fields).forEach(function(k){payload[k]=fields[k]});
-  var r=await fetch("https://formsubmit.co/ajax/allalibadr414@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  var r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
   var data={};try{data=await r.json()}catch(e){}
-  var msg=String(data.message||"");
-  if(/activat/i.test(msg))return "activation";
-  if(!r.ok||String(data.success)!=="true")throw new Error(msg||"email failed");
+  if(!r.ok||data.success!==true)throw new Error(data.message||"email failed");
   return "sent";
 }
 $("joinForm").addEventListener("submit",async function(e){e.preventDefault();
