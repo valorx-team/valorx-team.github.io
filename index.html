@@ -179,10 +179,10 @@ footer{border-top:1px solid var(--line);padding:36px 0;text-align:center;color:v
 
 <section id="roster" class="alt"><div class="wrap">
   <div class="kicker">02 // THE ROSTER</div><h2>لاعبو الفريق</h2>
-  <p class="sub">أسماء باقي اللاعبين غادي تعلن قريباً في الصفحة الرسمية ديال الفريق 👀</p>
+  <p class="sub">التشكيلة الحالية ديال الفريق: جوج لاعبين.</p>
   <div class="grid g2" style="margin-top:26px">
-    <div class="card player"><div class="avatar">P</div><h3 class="lat">VX POWIRE</h3><div class="role">CAPTAIN 👑</div><p class="mut">القائد — القرار الأخير في الروم عندو.</p></div>
-    <div class="card player"><div class="avatar">B</div><h3 class="lat">BWIDRA</h3><div class="role">SUPPORT</div><p class="mut">الدعم — قلب الفريق، كينقذ صحابو.</p></div>
+    <div class="card player"><div class="avatar">B</div><h3 class="lat">VX BWIDRA</h3><div class="role">SUPPORT + BOMBER</div><p class="mut">الدعم والبومبر — قلب الفريق، كينقذ صحابو.</p></div>
+    <div class="card player"><div class="avatar">Z</div><h3 class="lat">VX ZYLOX</h3><div class="role">RUSHER</div><p class="mut">الراشر — كيدخل في قلب المعركة.</p></div>
   </div>
 </div></section>
 
@@ -516,7 +516,7 @@ function renderSquad(){
       c.appendChild(x)}
     rb.appendChild(c);
   });
-  var lines=["🔥 VALORX ESPORT — ملخص السكواد 🔥","","👥 التشكيلة:","• VX POWIRE — Captain","• BWIDRA — Support","","📅 الحصص والماتشات:"];
+  var lines=["🔥 VALORX ESPORT — ملخص السكواد 🔥","","👥 التشكيلة:","• VX BWIDRA — Support + Bomber","• VX ZYLOX — Rusher","","📅 الحصص والماتشات:"];
   if(sessions.length)sessions.forEach(function(s){lines.push("• "+s.kind+": "+s.title+" — "+fmtDate(s.date)+" · "+s.time+(s.map?" · "+s.map:""))});
   else lines.push("• ما كاينة حتى حصة مبرمجة دابا");
   lines.push("","📜 قوانين الرومات:");
