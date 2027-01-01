@@ -269,6 +269,14 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
 }
+
+.vip-card{margin-top:20px}.vip-status{font-weight:800;line-height:1.9;color:var(--muted)}
+.vip-status b{color:#fff}.att-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.att-row button{border:1px solid #333;border-radius:999px;background:#111;color:#fff;padding:6px 14px;cursor:pointer;font-family:inherit;font-weight:800}
+.att-row button:hover{border-color:var(--red)}
+.ann-list,.req-list{display:grid;gap:10px;margin-top:16px}
+.ann,.req{background:#0c0c0f;border:1px solid #26262d;border-radius:14px;padding:14px 16px;line-height:1.8;overflow-wrap:anywhere}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -383,7 +391,33 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
     <div class="sec-head reveal">
       <div class="no">03 // SQUAD HUB</div>
       <h2>صفحة السكواد</h2>
-      <p>الحصص والماتشات وقوانين الرومات في بلاصة وحدة — برمج، اختار القوانين، ومن بعد نسخ الملخص وصيفطو للسكواد في واتساب.</p>
+      <p>منطقة VIP خاصة بالأعضاء: الحصص والماتشات وقوانين الرومات والإعلانات وتأكيد الحضور محفوظة في Firebase. الزائر كيشوف الموقع العام، العضو كيدخل بكود VIP، والأدمين كيتحكم في كلشي.</p>
+    </div>
+    
+    <div class="squad-card vip-card reveal" id="vipCard">
+      <h3>🔐 دخول الأعضاء VIP / الأدمين</h3>
+      <p class="vip-status" id="vipStatus">كنتحقق من حالة الدخول…</p>
+      <form id="authForm" style="margin-top:16px" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="authName">الاسم في اللعبة</label><input id="authName" placeholder="مثال: BWIDRA" autocomplete="nickname"></div>
+          <div class="field"><label for="authEmail">الإيميل *</label><input id="authEmail" type="email" placeholder="name@email.com" autocomplete="email"></div>
+          <div class="field"><label for="authPass">كلمة السر *</label><input id="authPass" type="password" placeholder="6 حروف على الأقل" autocomplete="current-password"></div>
+          <div class="field"><label for="vipCode">كود VIP (للأعضاء الجداد)</label><input id="vipCode" placeholder="الكود اللي عطاك الأدمين" autocomplete="off"></div>
+          <div class="field"><label for="adminCode">كود أدمين ثاني (اختياري)</label><input id="adminCode" placeholder="غير إلا عطاك الأدمين هاد الكود" autocomplete="off"></div>
+        </div>
+        <div class="cta-row" style="justify-content:flex-start">
+          <button class="btn btn-red" type="submit">دخول</button>
+          <button class="btn btn-ghost" type="button" id="authSignup">إنشاء حساب عضو</button>
+          <button class="btn btn-ghost hidden" type="button" id="authLogout">تسجيل الخروج</button>
+        </div>
+      </form>
+      <details style="margin-top:16px;line-height:1.9">
+        <summary style="cursor:pointer;font-weight:900">أداة الأدمين: حساب Hash ديال الكود</summary>
+        <div class="field" style="margin-top:10px"><label for="hashInput">الكود اللي بغيتي تحط في Firebase</label>
+        <input id="hashInput" placeholder="اكتب الكود هنا" autocomplete="off"></div>
+        <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="hashBtn">احسب Hash</button></div>
+        <textarea id="hashOutput" readonly aria-label="Hash" style="width:100%;margin-top:10px"></textarea>
+      </details>
     </div>
     <div class="next-banner reveal" id="nextBanner">
       <div class="nb-label">NEXT SESSION</div>
@@ -425,7 +459,7 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
     </div>
     <div class="squad-card squad-summary reveal">
       <h3>💬 ملخص واتساب للسكواد</h3>
-      <p class="sc-sub">الملخص كيتجهز هنا من التشكيلة والحصص والقوانين المختارة. المعلومات كتبقى غير في هاد الصفحة حتى تنسخ الملخص وتصيفطو.</p>
+      <p class="sc-sub">الملخص كيتجهز هنا من التشكيلة والحصص والقوانين المختارة. الحصص والقوانين والإعلانات محفوظة في Firebase للأعضاء، والملخص جاهز للنسخ لواتساب.</p>
       <textarea id="squadSummary" readonly aria-label="ملخص السكواد لواتساب" style="margin-top:16px"></textarea>
       <div class="cta-row" style="justify-content:flex-start">
         <button class="btn btn-red" type="button" data-copy="squadSummary">نسخ الملخص</button>
@@ -433,6 +467,24 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
       </div>
     </div>
   </div>
+
+    <div class="squad-grid">
+      <div class="squad-card reveal">
+        <h3>📣 إعلانات السكواد</h3>
+        <p class="sc-sub">الإعلانات كتبان غير للأعضاء VIP والأدمين. الأدمين بوحدو يقدر يزيد إعلان.</p>
+        <form id="annForm" style="margin-top:16px" novalidate>
+          <div class="field"><label for="annText">إعلان جديد (أدمين)</label><input id="annText" placeholder="مثال: التدريب اليوم مع 21:00" autocomplete="off"></div>
+          <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-red" type="submit">نشر الإعلان</button></div>
+        </form>
+        <div class="ann-list" id="annList"></div>
+      </div>
+      <div class="squad-card reveal">
+        <h3>📥 طلبات الانضمام والتحدي</h3>
+        <p class="sc-sub">الطلبات اللي كتتصيفط من الموقع كتسجل في Firebase وكتبان هنا غير للأدمين.</p>
+        <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="reqRefresh">تحديث الطلبات</button></div>
+        <div class="req-list" id="reqList"></div>
+      </div>
+    </div>
 </section>
 
 <section id="characters" class="alt">
@@ -960,9 +1012,16 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
       del.type = "button"; del.className = "s-del"; del.textContent = "✕";
       del.setAttribute("aria-label", "حذف " + s.title);
       del.addEventListener("click", function(){
+        if(window.VX_onDeleteSession) window.VX_onDeleteSession(s);
         sessions = sessions.filter(function(x){ return x !== s; });
         renderSquad(); showToast("تحذفات الحصة");
       });
+      if(s.id){ var att=document.createElement("div"); att.className="att-row";
+        ["حاضر","غائب"].forEach(function(st){ var b=document.createElement("button"); b.type="button";
+          b.textContent=(st==="حاضر"?"✅ حاضر":"❌ غائب")+(s.attendance&&s.attendance[st]?" ("+s.attendance[st]+")":"");
+          b.addEventListener("click",function(){ if(window.VX_onAttendance) window.VX_onAttendance(s.id,st); });
+          att.appendChild(b); });
+        main.appendChild(att); }
       row.appendChild(kind); row.appendChild(main); row.appendChild(del);
       sessionList.appendChild(row);
     });
@@ -992,7 +1051,8 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
   document.getElementById("sessionForm").addEventListener("submit", function(e){
     e.preventDefault();
     if(!requireFields(["sTitle","sDate","sTime"])) return;
-    sessions.push({kind: val("sKind"), title: val("sTitle"), date: val("sDate"), time: val("sTime"), map: val("sMap")});
+    var _ns={kind: val("sKind"), title: val("sTitle"), date: val("sDate"), time: val("sTime"), map: val("sMap")};
+    sessions.push(_ns); if(window.VX_onAddSession) window.VX_onAddSession(_ns);
     e.target.reset();
     renderSquad();
     showToast("تزادت الحصة ✅");
@@ -1007,7 +1067,7 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
       chip.setAttribute("aria-pressed", on ? "false" : "true");
       if(on){ chosenRules = chosenRules.filter(function(r){ return r !== text; }); }
       else if(chosenRules.indexOf(text) === -1){ chosenRules.push(text); }
-      renderSquad();
+      renderSquad(); if(window.VX_onRulesChanged) window.VX_onRulesChanged(chosenRules.slice());
     });
     chipsBox.appendChild(chip);
     return chip;
@@ -1022,7 +1082,156 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
     e.target.reset();
     showToast("تزاد القانون ✅");
   });
+  window.VX_SQUAD={
+    setSessions:function(a){ sessions.length=0; a.forEach(function(x){sessions.push(x)}); renderSquad(); },
+    setRules:function(a){ chosenRules.length=0; a.forEach(function(x){ if(chosenRules.indexOf(x)===-1) chosenRules.push(x); });
+      Array.prototype.forEach.call(chipsBox.children,function(c){ c.setAttribute("aria-pressed", chosenRules.indexOf(c.textContent)>-1?"true":"false"); });
+      renderSquad(); },
+    render:renderSquad
+  };
   renderSquad();
+})();
+</script>
+
+<script>
+/* VALORX Firebase (Realtime Database + Auth REST). apiKey is a public web identifier, filled before publish. */
+(function(){
+"use strict";
+var CFG={apiKey:"AIzaSyDRt97oRo5tmGnRB3aeAegYe488ibxPeKg",authDomain:"bwidra-tournament.firebaseapp.com",databaseURL:"https://bwidra-tournament-default-rtdb.firebaseio.com",projectId:"bwidra-tournament"};
+var $=function(id){return document.getElementById(id)};
+var statusEl=$("vipStatus");
+var auth=null; try{auth=JSON.parse(localStorage.getItem("vx_auth")||"null")}catch(e){}
+var role="visitor", memberName="";
+function toast(m){var t=$("toast"); if(t){t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}}
+function setStatus(h){statusEl.innerHTML=h}
+function configured(){return !!CFG.apiKey}
+async function sha256(txt){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+async function authReq(path,body){var r=await fetch("https://identitytoolkit.googleapis.com/v1/"+path+"?key="+CFG.apiKey,
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var d=await r.json(); if(!r.ok) throw new Error((d.error&&d.error.message)||"AUTH_ERROR"); return d}
+async function refresh(){if(!auth||!auth.refreshToken)return false;
+  var r=await fetch("https://securetoken.googleapis.com/v1/token?key="+CFG.apiKey,{method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(auth.refreshToken)});
+  var d=await r.json(); if(!r.ok)return false;
+  auth.idToken=d.id_token; auth.refreshToken=d.refresh_token; auth.uid=d.user_id;
+  localStorage.setItem("vx_auth",JSON.stringify(auth)); return true}
+async function db(method,path,data,retry){
+  var url=CFG.databaseURL+"/"+path+".json"+(auth&&auth.idToken?"?auth="+encodeURIComponent(auth.idToken):"");
+  var r=await fetch(url,{method:method,headers:{"Content-Type":"application/json"},
+    body:data===undefined?undefined:JSON.stringify(data)});
+  if(r.status===401&&!retry&&await refresh()) return db(method,path,data,true);
+  var txt=await r.text(); var d=null; try{d=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok) throw new Error("DB_"+r.status+" "+txt.slice(0,120)); return d}
+function isAdmin(){return role==="admin"} function isMember(){return role==="admin"||role==="vip"}
+async function detectRole(){
+  role="visitor"; if(!auth||!auth.uid)return;
+  try{var rootAdmin=await db("GET","admins/"+auth.uid); if(rootAdmin===true){role="admin";return}}catch(e){}
+  try{var va=await db("GET","valorx/admins/"+auth.uid); if(va){role="admin";memberName=va.name||memberName;return}}catch(e){}
+  try{var m=await db("GET","valorx/members/"+auth.uid); if(m){role="vip";memberName=m.name||memberName}}catch(e){}
+}
+function showRole(){
+  $("authLogout").classList.toggle("hidden",!auth);
+  if(!configured()){setStatus("⚠️ <b>Firebase مازال ما تهيأش في هاد النسخة</b> — خاص الأدمين يكمل الإعداد (apiKey + القواعد + أكواد VIP) قبل النشر. دابا الحصص والقوانين كيبقاو غير في الصفحة.");return}
+  if(role==="admin")setStatus("👑 <b>نتا أدمين</b>"+(memberName?" — "+memberName:"")+" — تقدر تزيد الحصص والقوانين والإعلانات وتشوف الطلبات.");
+  else if(role==="vip")setStatus("⭐ <b>نتا عضو VIP</b>"+(memberName?" — "+memberName:"")+" — الحصص والإعلانات وتأكيد الحضور مفتوحين ليك.");
+  else if(auth)setStatus("👤 مسجل الدخول ولكن <b>مازال ماشي عضو VIP</b> — دخل كود VIP واضغط دخول، ولا سول الأدمين.");
+  else setStatus("👀 <b>زائر عادي</b> — كتشوف الموقع العام. الأعضاء يدخلو بالإيميل وكلمة السر، والجدد يزيدو كود VIP.");
+}
+async function loadVip(){
+  if(!configured()||!isMember())return;
+  try{
+    var sessionsObj=await db("GET","valorx/sessions")||{};
+    var attObj=await db("GET","valorx/attendance")||{};
+    var arr=Object.keys(sessionsObj).map(function(id){var s=sessionsObj[id];s.id=id;
+      var counts={"حاضر":0,"غائب":0}; var a=attObj[id]||{};
+      Object.keys(a).forEach(function(u){if(counts[a[u].status]!==undefined)counts[a[u].status]++});
+      s.attendance=counts; return s});
+    if(window.VX_SQUAD)window.VX_SQUAD.setSessions(arr);
+    var rules=await db("GET","valorx/rules");
+    if(rules&&rules.list&&window.VX_SQUAD)window.VX_SQUAD.setRules(rules.list);
+    var ann=await db("GET","valorx/announcements")||{};
+    var box=$("annList");box.innerHTML="";
+    Object.keys(ann).sort().reverse().forEach(function(id){var d=document.createElement("div");d.className="ann";
+      d.textContent="📣 "+ann[id].text;box.appendChild(d)});
+    if(!Object.keys(ann).length)box.innerHTML='<div class="ann">حتى إعلان ما كاين دابا.</div>';
+  }catch(e){toast("ما قدرناش نجيبو بيانات VIP: "+e.message)}
+  if(isAdmin())loadRequests();
+}
+async function loadRequests(){
+  if(!isAdmin())return;
+  try{var req=await db("GET","valorx/requests")||{};var box=$("reqList");box.innerHTML="";
+    var ids=Object.keys(req).sort().reverse();
+    if(!ids.length){box.innerHTML='<div class="req">حتى طلب ما وصل دابا.</div>';return}
+    ids.forEach(function(id){var r=req[id];var d=document.createElement("div");d.className="req";
+      var lines=[r.type==="join"?"🙋 طلب انضمام":"⚔️ طلب تحدي 4VS4"];
+      Object.keys(r.fields||{}).forEach(function(k){lines.push(k+": "+r.fields[k])});
+      lines.push(new Date(r.at||0).toLocaleString());
+      d.textContent=lines.join("\n");d.style.whiteSpace="pre-line";
+      var del=document.createElement("button");del.type="button";del.textContent="حذف الطلب";
+      del.className="btn btn-ghost";del.style.marginTop="10px";
+      del.addEventListener("click",async function(){await db("DELETE","valorx/requests/"+id);loadRequests()});
+      d.appendChild(document.createElement("br"));d.appendChild(del);box.appendChild(d)});
+  }catch(e){toast("ما قدرناش نجيبو الطلبات")}
+}
+async function afterAuth(){
+  var name=$("authName").value.trim(); if(name)memberName=name;
+  var vip=$("vipCode").value.trim(), adm=$("adminCode").value.trim();
+  if(vip){await db("PUT","valorx/members/"+auth.uid,{name:name||"عضو",codeHash:await sha256(vip),joinedAt:Date.now()})}
+  if(adm){await db("PUT","valorx/admins/"+auth.uid,{name:name||"أدمين",codeHash:await sha256(adm),joinedAt:Date.now()})}
+  await detectRole(); showRole(); await loadVip();
+}
+$("authForm").addEventListener("submit",async function(e){e.preventDefault();
+  if(!configured()){toast("Firebase مازال ما تهيأش");return}
+  try{var d=await authReq("accounts:signInWithPassword",{email:$("authEmail").value.trim(),
+    password:$("authPass").value,returnSecureToken:true});
+    auth={idToken:d.idToken,refreshToken:d.refreshToken,uid:d.localId,email:d.email};
+    localStorage.setItem("vx_auth",JSON.stringify(auth)); await afterAuth(); toast("مرحبا بيك ✅");
+  }catch(err){toast("الدخول فشل: تأكد من الإيميل وكلمة السر والكود")}});
+$("authSignup").addEventListener("click",async function(){
+  if(!configured()){toast("Firebase مازال ما تهيأش");return}
+  if(!$("vipCode").value.trim()&&!$("adminCode").value.trim()){toast("خاصك كود VIP من الأدمين باش تولي عضو");return}
+  try{var d=await authReq("accounts:signUp",{email:$("authEmail").value.trim(),
+    password:$("authPass").value,returnSecureToken:true});
+    auth={idToken:d.idToken,refreshToken:d.refreshToken,uid:d.localId,email:d.email};
+    localStorage.setItem("vx_auth",JSON.stringify(auth)); await afterAuth(); toast("تصاوب الحساب ✅");
+  }catch(err){toast("إنشاء الحساب فشل: الإيميل مستعمل ولا كلمة السر قصيرة ولا الكود غلط")}});
+$("authLogout").addEventListener("click",function(){auth=null;role="visitor";memberName="";
+  localStorage.removeItem("vx_auth");showRole();toast("تسجلتي الخروج")});
+$("hashBtn").addEventListener("click",async function(){
+  var v=$("hashInput").value.trim(); if(!v){toast("اكتب الكود أولاً");return}
+  $("hashOutput").value=await sha256(v); toast("تصاوب Hash ✅")});
+window.VX_onAddSession=async function(s){if(!configured())return;
+  if(!isAdmin()){toast("غير الأدمين يقدر يزيد حصة محفوظة");return}
+  try{var r=await db("POST","valorx/sessions",{kind:s.kind,title:s.title,date:s.date,time:s.time,map:s.map||"",at:Date.now()});
+    s.id=r.name; await loadVip(); toast("تسجلت الحصة في Firebase ✅")}catch(e){toast("ما تسجلتش الحصة")}};
+window.VX_onDeleteSession=async function(s){if(!configured()||!s.id)return;
+  if(!isAdmin()){toast("غير الأدمين يقدر يحذف حصة محفوظة");return}
+  try{await db("DELETE","valorx/sessions/"+s.id);await db("DELETE","valorx/attendance/"+s.id)}catch(e){}};
+window.VX_onRulesChanged=async function(list){if(!configured())return;
+  if(!isAdmin())return;
+  try{await db("PUT","valorx/rules",{list:list,at:Date.now()});toast("تسجلو القوانين في Firebase ✅")}catch(e){}};
+window.VX_onAttendance=async function(sessionId,st){
+  if(!configured()||!isMember()){toast("خاصك تكون عضو VIP باش تأكد الحضور");return}
+  try{await db("PUT","valorx/attendance/"+sessionId+"/"+auth.uid,
+    {status:st,name:memberName||"عضو",at:Date.now()});toast("تسجل الحضور: "+st+" ✅");await loadVip()}
+  catch(e){toast("ما تسجلش الحضور")}};
+$("annForm").addEventListener("submit",async function(e){e.preventDefault();
+  var txt=$("annText").value.trim(); if(!txt)return;
+  if(!configured()||!isAdmin()){toast("غير الأدمين يقدر ينشر إعلان");return}
+  try{await db("POST","valorx/announcements",{text:txt,at:Date.now()});e.target.reset();await loadVip();
+    toast("تنشر الإعلان ✅")}catch(err){toast("ما تنشرش الإعلان")}});
+$("reqRefresh").addEventListener("click",loadRequests);
+function fields(ids){var o={};ids.forEach(function(id){var el=$(id);if(el)o[id]=el.value.trim()});return o}
+async function saveRequest(type,ids){if(!configured())return;
+  try{await db("POST","valorx/requests",{type:type,fields:fields(ids),at:Date.now()});
+    toast("تسجل الطلب في Firebase ✅")}catch(e){}}
+var jf=$("joinForm"); if(jf)jf.addEventListener("submit",function(){
+  saveRequest("join",["jName","jAge","jLevel","jRole","jContact","jReason"])});
+var bf=$("bookingForm"); if(bf)bf.addEventListener("submit",function(){
+  saveRequest("challenge",["bkTeam","bkLeader","bkDate","bkTime","bkType","bkContact"])});
+(async function(){showRole(); if(configured()&&auth){await refresh();await detectRole();showRole();await loadVip()}})();
 })();
 </script>
 </body>
