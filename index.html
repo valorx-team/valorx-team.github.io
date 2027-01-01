@@ -589,9 +589,14 @@ async function sendRequest(type,fields){
   await db("POST","valorx/requests",{type:type,fields:fields,at:Date.now()});
 }
 async function emailJoin(fields){
-  var payload={"access_key":"7b28dc5b-3bf7-4ce8-8b98-d0c04a500cb3","subject":"🎮 طلب انضمام جديد — VALORX ESPORT","from_name":"VALORX ESPORT"};
-  Object.keys(fields).forEach(function(k){payload[k]=fields[k]});
-  var r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  var fd=new FormData();
+  fd.append("access_key","7b28dc5b-3bf7-4ce8-8b98-d0c04a500cb3");
+  fd.append("subject","New VALORX join request");
+  fd.append("from_name","VALORX ESPORT");
+  fd.append("name",fields["الاسم"]||"VALORX applicant");
+  fd.append("message",Object.keys(fields).map(function(k){return k+": "+fields[k]}).join("\n"));
+  Object.keys(fields).forEach(function(k){fd.append(k,fields[k])});
+  var r=await fetch("https://api.web3forms.com/submit",{method:"POST",body:fd});
   var data={};try{data=await r.json()}catch(e){}
   if(!r.ok||data.success!==true)throw new Error(data.message||"email failed");
   return "sent";
