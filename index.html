@@ -588,12 +588,33 @@ async function loadAdmin(){
 async function sendRequest(type,fields){
   await db("POST","valorx/requests",{type:type,fields:fields,at:Date.now()});
 }
+async function emailJoin(fields){
+  var payload={"_subject":"🎮 طلب انضمام جديد — VALORX ESPORT","_template":"table","_captcha":"false"};
+  Object.keys(fields).forEach(function(k){payload[k]=fields[k]});
+  var r=await fetch("https://formsubmit.co/ajax/allalibadr414@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  var data={};try{data=await r.json()}catch(e){}
+  var msg=String(data.message||"");
+  if(/activat/i.test(msg))return "activation";
+  if(!r.ok||String(data.success)!=="true")throw new Error(msg||"email failed");
+  return "sent";
+}
 $("joinForm").addEventListener("submit",async function(e){e.preventDefault();
-  try{await sendRequest("join",{"الاسم":$("jName").value.trim(),"العمر":$("jAge").value,
+  var btn=e.target.querySelector("button[type=submit],button");if(btn)btn.disabled=true;
+  var fields={"الاسم":$("jName").value.trim(),"العمر":$("jAge").value,
     "المستوى":$("jLevel").value,"الدور":$("jRole").value,"التواصل":$("jContact").value.trim(),
-    "علاش":$("jWhy").value.trim()});
-    e.target.reset();toast("توصل طلب الانضمام ديالك ✅ القائد غادي يراجعو");
+    "علاش":$("jWhy").value.trim()};
+  try{
+    var results=await Promise.allSettled([emailJoin(fields),sendRequest("join",fields)]);
+    var email=results[0];
+    if(email.status==="fulfilled"&&email.value==="sent"){
+      e.target.reset();toast("توصل طلب الانضمام ديالك ✅ تصيفط مباشرة لإيميل القائد");
+    }else if(email.status==="fulfilled"&&email.value==="activation"){
+      e.target.reset();toast("تسجل الطلب ✅ خاص القائد يفعّل الإيميل مرة وحدة من Gmail باش يبداو يوصلوه الطلبات");
+    }else if(results[1].status==="fulfilled"){
+      toast("تسجل الطلب في الموقع ✅ ولكن الإيميل ما تصيفطش — القائد غادي يشوفو في لوحة الأدمين");
+    }else{throw new Error("both failed")}
   }catch(err){toast("ما تصيفطش الطلب — عاود المحاولة")}
+  if(btn)btn.disabled=false;
 });
 $("challengeForm").addEventListener("submit",async function(e){e.preventDefault();
   try{await sendRequest("challenge",{"الفريق":$("bkTeam").value.trim(),"القائد":$("bkLeader").value.trim(),
