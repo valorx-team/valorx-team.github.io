@@ -277,9 +277,53 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
 .ann-list,.req-list{display:grid;gap:10px;margin-top:16px}
 .ann,.req{background:#0c0c0f;border:1px solid #26262d;border-radius:14px;padding:14px 16px;line-height:1.8;overflow-wrap:anywhere}
 .hidden{display:none!important}
+
+/* login gate first */
+#loginGate{position:fixed;inset:0;z-index:100;overflow-y:auto;background:radial-gradient(900px 500px at 50% -10%,rgba(225,6,0,.35),transparent 60%),linear-gradient(180deg,#0b0b0d,#050505);padding:28px var(--pad) 40px;display:flex;flex-direction:column;align-items:center}
+body:not(.vx-gated) #loginGate{display:none}
+body.vx-gated{overflow:hidden}
+.gate-brand{text-align:center;margin-top:8px}.gate-brand b{font-size:42px;font-weight:900;line-height:1}
+.gate-brand small{display:block;color:var(--red2);letter-spacing:.42em;font-weight:800;font-size:12px;margin-top:4px}
+.gate-sub{text-align:center;color:var(--muted);font-weight:700;line-height:1.9;margin:14px 0 6px;max-width:560px}
+#loginGate .vip-card{width:min(760px,100%);opacity:1;transform:none}
+.gate-visitor{margin-top:18px}
+body:not(.vx-member) #squad{display:none!important}
+body:not(.vx-member) a[href="#squad"]{display:none!important}
+body:not(.vx-admin) #sessionForm,body:not(.vx-admin) #ruleForm,body:not(.vx-admin) #annForm,body:not(.vx-admin) #reqCard,body:not(.vx-admin) #hashTool{display:none!important}
 </style>
 </head>
-<body>
+<body class="vx-gated">
+<div id="loginGate" role="dialog" aria-label="تسجيل الدخول">
+  <div class="gate-brand"><b class="lat">VALORX</b><small class="lat">ESPORT</small></div>
+  <p class="gate-sub">مرحباً بك في عائلة VALORX 🔥<br>الأعضاء والأدمين يدخلو من هنا، والزوار يقدرو يكملو للموقع العام.</p>
+<div class="squad-card vip-card" id="vipCard">
+      <h3>🔐 دخول الأعضاء VIP / الأدمين</h3>
+      <p class="vip-status" id="vipStatus">كنتحقق من حالة الدخول…</p>
+      <form id="authForm" style="margin-top:16px" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="authName">الاسم في اللعبة</label><input id="authName" placeholder="مثال: BWIDRA" autocomplete="nickname"></div>
+          <div class="field"><label for="authEmail">الإيميل *</label><input id="authEmail" type="email" placeholder="name@email.com" autocomplete="email"></div>
+          <div class="field"><label for="authPass">كلمة السر *</label><input id="authPass" type="password" placeholder="6 حروف على الأقل" autocomplete="current-password"></div>
+          <div class="field"><label for="vipCode">كود VIP (للأعضاء الجداد)</label><input id="vipCode" placeholder="الكود اللي عطاك الأدمين" autocomplete="off"></div>
+          <div class="field"><label for="adminCode">كود أدمين ثاني (اختياري)</label><input id="adminCode" placeholder="غير إلا عطاك الأدمين هاد الكود" autocomplete="off"></div>
+        </div>
+        <div class="cta-row" style="justify-content:flex-start">
+          <button class="btn btn-red" type="submit">دخول</button>
+          <button class="btn btn-ghost" type="button" id="authSignup">إنشاء حساب عضو</button>
+          <button class="btn btn-ghost hidden" type="button" id="authLogout">تسجيل الخروج</button>
+        </div>
+      </form>
+      <details id="hashTool" style="margin-top:16px;line-height:1.9">
+        <summary style="cursor:pointer;font-weight:900">أداة الأدمين: حساب Hash ديال الكود</summary>
+        <div class="field" style="margin-top:10px"><label for="hashInput">الكود اللي بغيتي تحط في Firebase</label>
+        <input id="hashInput" placeholder="اكتب الكود هنا" autocomplete="off"></div>
+        <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="hashBtn">احسب Hash</button></div>
+        <textarea id="hashOutput" readonly aria-label="Hash" style="width:100%;margin-top:10px"></textarea>
+      </details>
+    </div>
+      <button class="btn btn-ghost gate-visitor" type="button" id="visitorBtn">👀 كمل كزائر — شوف الموقع العام</button>
+</div>
+
 
 <nav>
   <a class="brand" href="#top" aria-label="VALORX ESPORT">
@@ -394,31 +438,7 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
       <p>منطقة VIP خاصة بالأعضاء: الحصص والماتشات وقوانين الرومات والإعلانات وتأكيد الحضور محفوظة في Firebase. الزائر كيشوف الموقع العام، العضو كيدخل بكود VIP، والأدمين كيتحكم في كلشي.</p>
     </div>
     
-    <div class="squad-card vip-card reveal" id="vipCard">
-      <h3>🔐 دخول الأعضاء VIP / الأدمين</h3>
-      <p class="vip-status" id="vipStatus">كنتحقق من حالة الدخول…</p>
-      <form id="authForm" style="margin-top:16px" novalidate>
-        <div class="form-grid">
-          <div class="field"><label for="authName">الاسم في اللعبة</label><input id="authName" placeholder="مثال: BWIDRA" autocomplete="nickname"></div>
-          <div class="field"><label for="authEmail">الإيميل *</label><input id="authEmail" type="email" placeholder="name@email.com" autocomplete="email"></div>
-          <div class="field"><label for="authPass">كلمة السر *</label><input id="authPass" type="password" placeholder="6 حروف على الأقل" autocomplete="current-password"></div>
-          <div class="field"><label for="vipCode">كود VIP (للأعضاء الجداد)</label><input id="vipCode" placeholder="الكود اللي عطاك الأدمين" autocomplete="off"></div>
-          <div class="field"><label for="adminCode">كود أدمين ثاني (اختياري)</label><input id="adminCode" placeholder="غير إلا عطاك الأدمين هاد الكود" autocomplete="off"></div>
-        </div>
-        <div class="cta-row" style="justify-content:flex-start">
-          <button class="btn btn-red" type="submit">دخول</button>
-          <button class="btn btn-ghost" type="button" id="authSignup">إنشاء حساب عضو</button>
-          <button class="btn btn-ghost hidden" type="button" id="authLogout">تسجيل الخروج</button>
-        </div>
-      </form>
-      <details style="margin-top:16px;line-height:1.9">
-        <summary style="cursor:pointer;font-weight:900">أداة الأدمين: حساب Hash ديال الكود</summary>
-        <div class="field" style="margin-top:10px"><label for="hashInput">الكود اللي بغيتي تحط في Firebase</label>
-        <input id="hashInput" placeholder="اكتب الكود هنا" autocomplete="off"></div>
-        <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="hashBtn">احسب Hash</button></div>
-        <textarea id="hashOutput" readonly aria-label="Hash" style="width:100%;margin-top:10px"></textarea>
-      </details>
-    </div>
+    <div id="vipCardHome"></div>
     <div class="next-banner reveal" id="nextBanner">
       <div class="nb-label">NEXT SESSION</div>
       <div class="nb-title" id="nextTitle">ما كاينة حتى حصة مبرمجة دابا</div>
@@ -478,7 +498,7 @@ footer a{color:#fff;border-bottom:1px dashed rgba(255,255,255,.4);padding-block:
         </form>
         <div class="ann-list" id="annList"></div>
       </div>
-      <div class="squad-card reveal">
+      <div class="squad-card reveal" id="reqCard">
         <h3>📥 طلبات الانضمام والتحدي</h3>
         <p class="sc-sub">الطلبات اللي كتتصيفط من الموقع كتسجل في Firebase وكتبان هنا غير للأدمين.</p>
         <div class="cta-row" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="reqRefresh">تحديث الطلبات</button></div>
@@ -1131,7 +1151,16 @@ async function detectRole(){
   try{var va=await db("GET","valorx/admins/"+auth.uid); if(va){role="admin";memberName=va.name||memberName;return}}catch(e){}
   try{var m=await db("GET","valorx/members/"+auth.uid); if(m){role="vip";memberName=m.name||memberName}}catch(e){}
 }
+var entered=false;
+function applyGate(){
+  document.body.classList.toggle("vx-member",isMember());
+  document.body.classList.toggle("vx-admin",isAdmin());
+  if(isMember()&&!entered){entered=true;document.body.classList.remove("vx-gated");
+    var home=$("vipCardHome"),card=$("vipCard");if(home&&card)home.appendChild(card);}
+}
+$("visitorBtn").addEventListener("click",function(){entered=true;document.body.classList.remove("vx-gated");window.scrollTo(0,0);toast("مرحباً بيك كزائر 👀")});
 function showRole(){
+  applyGate();
   $("authLogout").classList.toggle("hidden",!auth);
   if(!configured()){setStatus("⚠️ <b>Firebase مازال ما تهيأش في هاد النسخة</b> — خاص الأدمين يكمل الإعداد (apiKey + القواعد + أكواد VIP) قبل النشر. دابا الحصص والقوانين كيبقاو غير في الصفحة.");return}
   if(role==="admin")setStatus("👑 <b>نتا أدمين</b>"+(memberName?" — "+memberName:"")+" — تقدر تزيد الحصص والقوانين والإعلانات وتشوف الطلبات.");
@@ -1197,8 +1226,10 @@ $("authSignup").addEventListener("click",async function(){
     auth={idToken:d.idToken,refreshToken:d.refreshToken,uid:d.localId,email:d.email};
     localStorage.setItem("vx_auth",JSON.stringify(auth)); await afterAuth(); toast("تصاوب الحساب ✅");
   }catch(err){toast("إنشاء الحساب فشل: الإيميل مستعمل ولا كلمة السر قصيرة ولا الكود غلط")}});
-$("authLogout").addEventListener("click",function(){auth=null;role="visitor";memberName="";
-  localStorage.removeItem("vx_auth");showRole();toast("تسجلتي الخروج")});
+$("authLogout").addEventListener("click",function(){auth=null;role="visitor";memberName="";entered=false;
+  localStorage.removeItem("vx_auth");var gate=$("loginGate"),card=$("vipCard"),vb=$("visitorBtn");
+  if(gate&&card&&vb)gate.insertBefore(card,vb);document.body.classList.add("vx-gated");window.scrollTo(0,0);
+  showRole();toast("تسجلتي الخروج")});
 $("hashBtn").addEventListener("click",async function(){
   var v=$("hashInput").value.trim(); if(!v){toast("اكتب الكود أولاً");return}
   $("hashOutput").value=await sha256(v); toast("تصاوب Hash ✅")});
